@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K33p_1t_S1mpl3 // 玩家操作說明書</title>
+  <meta
+    name="description"
+    content="《K33p_1t_S1mpl3》極簡像素終端機推理解謎遊戲——玩家操作說明書（支援黑白主題切換、可列印 PDF、內建無劇透試打練習區）。"
+  />
+  <link rel="preload" href="./fonts/Cubic_11.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    @font-face {
+      font-family: 'Cubic 11';
+      src: url('./fonts/Cubic_11.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #000000;
+      --fg: #ffffff;
+      --muted: rgba(255, 255, 255, 0.62);
+      --faint: rgba(255, 255, 255, 0.24);
+      --surface: rgba(255, 255, 255, 0.04);
+      --border: #ffffff;
+      --border-soft: rgba(255, 255, 255, 0.35);
+
+      /* Signal colors matching the game itself */
+      --yellow-fg: #fef08a;
+      --yellow-bg: transparent;
+      --yellow-border: transparent;
+      --blue-fg: #7dd3fc;
+
+      --font-mono: 'Cubic 11', 'DotGothic16', 'VT323', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition: 450ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #ffffff;
+      --fg: #000000;
+      --muted: rgba(0, 0, 0, 0.62);
+      --faint: rgba(0, 0, 0, 0.2);
+      --surface: rgba(0, 0, 0, 0.035);
+      --border: #000000;
+      --border-soft: rgba(0, 0, 0, 0.32);
+
+      --yellow-fg: #854d0e;
+      --yellow-bg: #fef9c3;
+      --yellow-border: rgba(250, 204, 21, 0.72);
+      --blue-fg: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+      overflow-x: hidden;
+    }
+
+    /* Smooth monochromatic inversion like the game */
+    body,
+    .topbar,
+    .btn,
+    .panel,
+    .section,
+    .cmd,
+    .kbd,
+    .signal-yellow,
+    .signal-blue,
+    .token-box,
+    .step-card,
+    .tree-box,
+    .sandbox,
+    .sandbox input,
+    .note-box,
+    table,
+    th,
+    td,
+    hr {
+      transition-property: background-color, color, border-color, opacity;
+      transition-duration: 450ms;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Custom retro scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+      border-left: 1px solid var(--faint);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--fg);
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+      text-decoration: none;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .cursor-block {
+      display: inline-block;
+      width: 0.6em;
+      height: 1.05em;
+      background: var(--fg);
+      vertical-align: -0.14em;
+      animation: pixel-blink 0.9s steps(1) infinite;
+    }
+
+    @keyframes pixel-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    .breathe {
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.6rem;
+      font-size: 0.78rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.15rem 0.25rem;
+      border-bottom: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--fg);
+      border-bottom-color: var(--fg);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      padding: 0.3rem 0.65rem;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 5rem;
+    }
+
+    /* Hero */
+    .hero {
+      border: 2px solid var(--border);
+      padding: 2.25rem 2rem 2rem;
+      margin-bottom: 3.5rem;
+      position: relative;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.65rem;
+      font-size: clamp(1.85rem, 5vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: 0.06em;
+      font-weight: normal;
+    }
+
+    .hero-sub {
+      margin: 0 0 1.65rem;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .hero-lead {
+      margin: 0 0 1.5rem;
+      font-size: 0.95rem;
+      max-width: 60ch;
+    }
+
+    .hero-quick {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1.2rem;
+      padding-top: 1.1rem;
+      border-top: 1px dashed var(--border-soft);
+      font-size: 0.85rem;
+    }
+
+    .hero-quick .tag {
+      color: var(--muted);
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 3.75rem;
+      scroll-margin-top: 5rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.55rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: normal;
+      letter-spacing: 0.08em;
+    }
+
+    .section-index {
+      color: var(--muted);
+      margin-right: 0.55rem;
+    }
+
+    .section-code {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+
+    p {
+      margin: 0 0 1rem;
+      font-size: 0.95rem;
+    }
+
+    ul.clean {
+      margin: 0.5rem 0 1.25rem;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.94rem;
+    }
+
+    ul.clean li::before {
+      content: '>';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--muted);
+    }
+
+    /* Inline code, keys, signals */
+    .cmd,
+    .kbd {
+      display: inline-block;
+      padding: 0.06rem 0.42rem;
+      border: 1.5px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      line-height: 1.4;
+      letter-spacing: 0.04em;
+      vertical-align: baseline;
+      background: var(--bg);
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .kbd {
+      border-bottom-width: 3px;
+      padding: 0.05rem 0.48rem;
+      font-size: 0.84em;
+    }
+
+    .signal-yellow {
+      color: var(--yellow-fg);
+      background: var(--yellow-bg);
+      border: 1px solid var(--yellow-border);
+      padding: 0 0.25rem;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 4px;
+    }
+
+    html[data-theme="dark"] .signal-yellow {
+      border-color: transparent;
+      padding: 0;
+    }
+
+    .signal-blue {
+      color: var(--blue-fg);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    /* Callout / Note boxes */
+    .note-box {
+      border-left: 3px solid var(--border);
+      background: var(--surface);
+      padding: 1rem 1.2rem;
+      margin: 1.35rem 0;
+      font-size: 0.9rem;
+    }
+
+    .note-box.mew {
+      border-left-style: solid;
+    }
+
+    .note-label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+
+    .note-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Flow cards (Core loop) */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+
+    .step-card {
+      border: 1.5px solid var(--border);
+      padding: 1rem 0.85rem;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .step-num {
+      font-size: 0.74rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .step-title {
+      font-size: 0.98rem;
+    }
+
+    .step-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .banner-rule {
+      border: 2px solid var(--border);
+      padding: 0.95rem 1.2rem;
+      margin: 1.5rem 0;
+      text-align: center;
+      font-size: 0.96rem;
+      letter-spacing: 0.06em;
+    }
+
+    /* Navigation diagram (back route) */
+    .route-diagram {
+      border: 1.5px solid var(--border-soft);
+      padding: 1.15rem 1.25rem;
+      margin: 1.25rem 0 1.5rem;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem 0.85rem;
+      font-size: 0.88rem;
+    }
+
+    .route-node {
+      border: 1.5px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      background: var(--bg);
+      white-space: nowrap;
+    }
+
+    .route-arrow {
+      color: var(--muted);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.25rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--border-soft);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: normal;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* Syntax anatomy cards */
+    .syntax-card {
+      border: 1.5px solid var(--border);
+      padding: 1.35rem 1.35rem 1.2rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .syntax-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-bottom: 1px dashed var(--border-soft);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .syntax-title {
+      font-size: 1rem;
+    }
+
+    .syntax-tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .anatomy {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.5rem;
+      margin: 1rem 0 1.2rem;
+    }
+
+    .token-box {
+      border: 1.5px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      min-width: 120px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .token-box .tok {
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+    }
+
+    .token-box .desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .sep-box {
+      display: flex;
+      align-items: center;
+      font-size: 1.25rem;
+      color: var(--muted);
+      padding: 0 0.1rem;
+    }
+
+    /* List view ASCII preview */
+    .tree-box {
+      border: 2px solid var(--border);
+      padding: 1.35rem 1.5rem;
+      margin: 1.25rem 0 1.5rem;
+      background: var(--bg);
+      font-size: 0.88rem;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    .tree-box .mock-bar {
+      display: inline-block;
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.5rem;
+      font-size: 0.78rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .tree-box .mock-input {
+      border: 1px solid var(--border-soft);
+      padding: 0.28rem 0.6rem;
+      margin-bottom: 1.15rem;
+      max-width: 420px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .tree-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    /* Tips grid */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .tip-card {
+      border: 1.5px solid var(--border-soft);
+      padding: 1.15rem 1.2rem;
+      background: var(--bg);
+    }
+
+    .tip-card:hover {
+      border-color: var(--border);
+    }
+
+    .tip-id {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.08em;
+    }
+
+    .tip-title {
+      font-size: 0.98rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tip-card p {
+      font-size: 0.88rem;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    /* Interactive Sandbox */
+    .sandbox {
+      border: 2px solid var(--border);
+      padding: 1.35rem;
+      background: var(--bg);
+    }
+
+    .sandbox-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px dashed var(--border-soft);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .sandbox-log {
+      min-height: 130px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 0.35rem;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    .log-entry {
+      margin-bottom: 0.6rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-entry.cmd-echo {
+      color: var(--muted);
+    }
+
+    .sandbox-form {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      border: 1.5px solid var(--border);
+      padding: 0.45rem 0.7rem;
+    }
+
+    .sandbox-form span.prompt {
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .sandbox-form input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+    }
+
+    .sandbox-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--border);
+      color: var(--fg);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-soft);
+      padding-top: 1.5rem;
+      margin-top: 3rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .flow-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tips-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 1.65rem 1.25rem 1.5rem;
+      }
+      .nav-links {
+        display: none;
+      }
+      .route-diagram {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .flow-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Print / Export PDF */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm 15mm;
+      }
+
+      html,
+      html[data-theme="dark"],
+      html[data-theme="light"] {
+        --bg: #ffffff;
+        --fg: #000000;
+        --muted: #444444;
+        --faint: #bbbbbb;
+        --surface: #f5f5f5;
+        --border: #000000;
+        --border-soft: #666666;
+        --yellow-fg: #713f12;
+        --yellow-bg: #fef9c3;
+        --yellow-border: #eab308;
+        --blue-fg: #1d4ed8;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+      }
+
+      .topbar,
+      .no-print,
+      .cursor-block {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .hero {
+        margin-bottom: 1.75rem;
+        padding: 1.25rem 1.5rem;
+      }
+
+      .section {
+        margin-bottom: 1.85rem;
+        break-inside: avoid;
+      }
+
+      .syntax-card,
+      .tip-card,
+      .step-card,
+      .note-box,
+      .tree-box {
+        break-inside: avoid;
+      }
+
+      .breathe {
+        animation: none !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span>K33p_1t_S1mpl3</span>
+        <span class="cursor-block" aria-hidden="true"></span>
+      </a>
+
+      <nav class="nav-links" aria-label="章節導覽">
+        <a href="#s00">[00]概要</a>
+        <a href="#s01">[01]目的</a>
+        <a href="#s02">[02]操作</a>
+        <a href="#s03">[03]規則</a>
+        <a href="#s04">[04]目錄</a>
+        <a href="#s05">[05]技巧</a>
+        <a href="#s06">[06]練習</a>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="btn" id="themeBtn" onclick="toggleTheme()" title="切換黑白主題">
+          [ 白 / 黑 ]
+        </button>
+        <button type="button" class="btn" onclick="window.print()" title="列印或匯出 PDF">
+          [ ⎙ PDF ]
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-meta">
+        <span>DOC_ID // PLAYER-MANUAL-01</span>
+        <span>MODE // NO-SPOILER EDITION</span>
+        <span>REV // 1.0</span>
+      </div>
+
+      <h1>K33p_1t_S1mpl3<span class="cursor-block" aria-hidden="true" style="margin-left:0.18em;height:0.8em;"></span></h1>
+      <p class="hero-sub">玩家操作說明書 ── 終端機推理解謎入門指南</p>
+
+      <p class="hero-lead">
+        這是一份不爆雷的極簡手冊。只要先搞懂輸入規則、怎麼看線索、怎麼整理文件，你就能順順利利走進這段故事。
+      </p>
+
+      <div class="hero-quick">
+        <span class="tag">START &gt;</span>
+        <span>開啟遊戲後，在輸入框鍵入 <code class="cmd">simple</code></span>
+        <span class="muted breathe">← 從這裡開始 ( •̀ ω •́ )</span>
+      </div>
+    </section>
+
+    <!-- [00] About -->
+    <section id="s00" class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-index">[ 00 ]</span>遊戲概要</h2>
+        <span class="section-code">ABOUT</span>
+      </div>
+
+      <p>
+        《K33p_1t_S1mpl3》是一款以<strong>純文字與指令列（CLI）</strong>進行的沉浸式推理解謎遊戲。這裡沒有複雜的背包或技能按鈕，整個介面就是一個安靜的黑白終端機。
+      </p>
+
+      <ul class="clean">
+        <li>沒有玩過指令列也沒關係，所有指令都是<strong>簡短的英文字或代號</strong>，打完按 <kbd class="kbd">Enter</kbd> 就能執行。</li>
+        <li>畫面上的顏色只用在少數關鍵地方：
+          <span class="signal-yellow">黃色字</span>代表<strong>可點擊／調查的物件</strong>，
+          <span class="signal-blue">藍色字</span>代表<strong>對話中的角色名稱</strong>。
+        </li>
+      </ul>
+
+      <div class="note-box mew">
+        <span class="note-label">NOTE // 專屬助理備忘</span>
+        <p>這份說明書只教「怎麼操作」，不劇透故事答案與隱藏彩蛋。更進階的驚喜，就留給你自己在文件裡挖寶囉！(￣▽￣)”</p>
+      </div>
+    </section>
+
+    <!-- [01] Goal & Core Loop -->
+    <section id="s01" class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-index">[ 01 ]</span>遊玩目的與核心循環</h2>
+        <span class="section-code">CORE LOOP</span>
+      </div>
+
+      <p>
+        這個遊戲的目標非常單純：<strong>找出並解鎖各話的 <code class="cmd">章節_地點_人物</code> 指令</strong>，一步步拼出完整的事件經過。
+      </p>
+
+      <div class="flow-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 01</span>
+          <div class="step-title">輸入指令</div>
+          <div class="step-desc">在輸入框鍵入章節碼，閱讀該話劇情。</div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 02</span>
+          <div class="step-title">觀察線索</div>
+          <div class="step-desc">留意對話細節，點擊或調查<span class="signal-yellow">黃字</span>物件。</div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 03</span>
+          <div class="step-title">組合下一話</div>
+          <div class="step-desc">根據新地點與出現人物，推導下一話代碼。</div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 04</span>
+          <div class="step-title">返回 list</div>
+          <div class="step-desc">回到目錄整理已解鎖文件，隨時再翻閱。</div>
+        </div>
+      </div>
+
+      <div class="banner-rule">
+        記住這個關鍵規律：<strong>每次「換地方」，就是下一話。</strong>
+      </div>
+    </section>
+
+    <!-- [02] Basic Controls -->
+    <section id="s02" class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-index">[ 02 ]</span>畫面與基本操作</h2>
+        <span class="section-code">BASIC CONTROLS</span>
+      </div>
+
+      <p>先記住這幾個最常用的操作，玩起來就不會卡手：</p>
+
+      <ul class="clean">
+        <li><strong>跳過開場文字</strong>：進入畫面時若出現開場打字，按<strong>任意鍵</strong>即可跳過，直接來到輸入框。</li>
+        <li><strong>開啟新手信件</strong>：輸入 <code class="cmd">simple</code> 即可閱讀入門說明信（README）。</li>
+        <li><strong>互動調查</strong>：劇情中出現<span class="signal-yellow">黃色字</span>時，直接<strong>用滑鼠點擊</strong>就能開啟；習慣用鍵盤的話，也可以改用指令輸入。</li>
+        <li><strong>音效開關</strong>：畫面<strong>右上角</strong>有喇叭圖示，隨時可以開啟或靜音背景音樂。</li>
+        <li><strong>返回導覽</strong>：按 <kbd class="kbd">Esc</kbd> 或點左上角 <span class="cmd">[ ◄ 返回 ]</span> 即可離開目前頁面，路徑如下：</li>
+      </ul>
+
+      <div class="route-diagram" aria-label="返回路徑圖">
+        <span class="route-node">劇情頁 / 物件頁</span>
+        <span class="route-arrow">── Esc / 返回 ──▶</span>
+        <span class="route-node">list 目錄頁</span>
+        <span class="route-arrow">── Esc / 返回 ──▶</span>
+        <span class="route-node">主終端機輸入框</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>指令</th>
+              <th>功能說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="cmd">simple</code></td>
+              <td>開啟新手導覽信件（README）。第一次玩不知道要打什麼，打它就對了。</td>
+            </tr>
+            <tr>
+              <td><code class="cmd">theme</code> / <code class="cmd">toggle</code></td>
+              <td>反轉切換黑白畫面（黑底白字 ↔ 白底黑字）。</td>
+            </tr>
+            <tr>
+              <td><code class="cmd">black</code> / <code class="cmd">white</code></td>
+              <td>直接指定切換成黑底白字（<code class="cmd">black</code>）或白底黑字（<code class="cmd">white</code>）。</td>
+            </tr>
+            <tr>
+              <td><code class="cmd">back</code> / <code class="cmd">exit</code></td>
+              <td>直接跳回只有輸入框的主終端機介面。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- [03] Command Syntax -->
+    <section id="s03" class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-index">[ 03 ]</span>指令語法規則（無劇透版）</h2>
+        <span class="section-code">SYNTAX</span>
+      </div>
+
+      <p>這裡只教你<strong>格式邏輯</strong>，不會列出具體答案。看懂結構後，所有線索都能靠自己解開。</p>
+
+      <!-- Rule A: Chapter -->
+      <div class="syntax-card">
+        <div class="syntax-header">
+          <span class="syntax-title">A. 劇情章節指令</span>
+          <span class="syntax-tag">FORMAT // XX_LOC_N</span>
+        </div>
+
+        <p>每一話的指令都由<strong>兩條底線</strong>串起三個部分：</p>
+
+        <div class="anatomy">
+          <div class="token-box">
+            <span class="tok">章節數字</span>
+            <span class="desc">兩位數編號，如 01、02</span>
+          </div>
+          <div class="sep-box">_</div>
+          <div class="token-box">
+            <span class="tok">地點代碼</span>
+            <span class="desc">該話發生的場景縮寫</span>
+          </div>
+          <div class="sep-box">_</div>
+          <div class="token-box">
+            <span class="tok">出現人物</span>
+            <span class="desc">該話登場的角色編號</span>
+          </div>
+        </div>
+
+        <p class="muted" style="margin-bottom:0;font-size:0.86rem;">
+          ※ 結構示意：<code class="cmd">數字_地點_人物</code>（英文大小寫皆可，系統會自動判斷；注意中間是底線 <code>_</code> 不是空白）。
+        </p>
+      </div>
+
+      <!-- Rule B: Inspect -->
+      <div class="syntax-card">
+        <div class="syntax-header">
+          <span class="syntax-title">B. 物件調查指令</span>
+          <span class="syntax-tag">FORMAT // INSPECT_*</span>
+        </div>
+
+        <p>看到劇情裡的<span class="signal-yellow">黃色字</span>時，除了直接點擊，也可以在輸入框用以下兩種格式調查：</p>
+
+        <ul class="clean" style="margin-bottom:0.85rem;">
+          <li>一般物件：<code class="cmd">inspect_&lt;英文前兩碼&gt;</code> <span class="muted">（例如物件英文叫 <em>Abcdef</em> → <code class="cmd">inspect_ab</code>）</span></li>
+          <li>特定房號：<code class="cmd">inspect_&lt;三位房號&gt;</code> <span class="muted">（例如房號 <em>100</em> → <code class="cmd">inspect_100</code>）</span></li>
+        </ul>
+
+        <p class="muted" style="margin-bottom:0;font-size:0.86rem;">
+          ※ 偷偷說：不想背英文前兩碼的話，直接點那個黃字就好，效果一模一樣 ( *´▽`*)
+        </p>
+      </div>
+
+      <!-- Rule C: Rename -->
+      <div class="syntax-card">
+        <div class="syntax-header">
+          <span class="syntax-title">C. 自訂角色與資料夾名稱</span>
+          <span class="syntax-tag">FORMAT // RENAME</span>
+        </div>
+
+        <p>覺得原本的稱呼或數字資料夾不好認？你可以隨時幫它們取好記的名字：</p>
+
+        <div class="table-wrap" style="margin-bottom:0.75rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>對象</th>
+                <th>指令格式</th>
+                <th>範例（示意）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="signal-blue">自己 / 角色</span></td>
+                <td><code class="cmd">name &lt;目前名稱&gt; &lt;新名稱&gt;</code></td>
+                <td><code class="cmd">name User 小明</code></td>
+              </tr>
+              <tr>
+                <td>資料夾</td>
+                <td><code class="cmd">title &lt;原本名稱&gt; &lt;新名稱&gt;</code><br /><span class="muted" style="font-size:0.78rem;">（亦相容拼寫 <code class="cmd">tittle</code>）</span></td>
+                <td><code class="cmd">title 01 chapter_01</code><br /><span class="muted" style="font-size:0.78rem;">（也可改 <code class="cmd">others</code>、<code class="cmd">inspect</code> 等）</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="muted" style="margin-bottom:0;font-size:0.86rem;">
+          ※ 規則：新名稱<strong>不能包含空格</strong>（建議改用底線 <code>_</code>），且角色與資料夾名稱不可重複。
+        </p>
+      </div>
+    </section>
+
+    <!-- [04] List View -->
+    <section id="s04" class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-index">[ 04 ]</span>目錄系統：list 頁面</h2>
+        <span class="section-code">DIRECTORY</span>
+      </div>
+
+      <p>
+        只要從<strong>劇情頁或物件頁返回</strong>，你就會來到 <code class="cmd">list</code> 頁面。這裡會自動整理你目前所有<strong>看過、能點開</strong>的劇情與物件：
+      </p>
+
+      <div class="tree-box" aria-label="list 頁面結構示意">
+        <div><span class="mock-bar">[ ◄ 返回 ]</span></div>
+        <div class="mock-input">&gt; 輸入指令...　　　<span style="opacity:0.7;">← 上方一樣可以直接打指令</span></div>
+        <pre>▼ [ others ]
+│  └─ simple
+
+▼ [ inspect ]
+│  └─ inspect_••
+
+▼ [ 01 ]
+   └─ 01_••_•</pre>
+      </div>
+
+      <ul class="clean">
+        <li><strong>上方也有輸入框</strong>：不用先退回主畫面，在 <code class="cmd">list</code> 裡就能直接輸入下一話代碼、查物件，或用 <code class="cmd">title</code> 替資料夾重新命名（寫法與 <code class="cmd">name</code> 相同）。</li>
+        <li><strong>資料夾可展開／折疊</strong>：點擊 <code class="cmd">[ others ]</code>、<code class="cmd">[ 01 ]</code>、<code class="cmd">[ 02 ]</code> 等標題即可收合，線索多了很好整理。</li>
+        <li><strong>回到主畫面</strong>：在 <code class="cmd">list</code> 頁面按 <kbd class="kbd">Esc</kbd>（或點左上角 <span class="cmd">[ ◄ 返回 ]</span>），就會回到只有輸入框的終端機主介面。</li>
+      </ul>
+    </section>
+
+    <!-- [05] Tips -->
+    <section id="s05" class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-index">[ 05 ]</span>進階技巧與防卡關備忘</h2>
+        <span class="section-code">TIPS &amp; NOTES</span>
+      </div>
+
+      <div class="tips-grid">
+        <article class="tip-card">
+          <div class="tip-id">TIP // 01</div>
+          <div class="tip-title">找不到下一話？回看剛剛的內容</div>
+          <p>卡關時先別慌！仔細重讀<strong>上一話</strong>或<strong>剛開出來的物件與劇情</strong>，新的地點、代號或數字線索常常就藏在裡面。</p>
+        </article>
+
+        <article class="tip-card">
+          <div class="tip-id">TIP // 02</div>
+          <div class="tip-title">換地方 = 下一話</div>
+          <p>只要注意角色什麼時候移動到下一個場景，就差不多可以試著組出下一話的章節碼囉！</p>
+        </article>
+
+        <article class="tip-card">
+          <div class="tip-id">TIP // 03</div>
+          <div class="tip-title">建議開多個分頁對照</div>
+          <p>解謎時可以<strong>多開幾個瀏覽器分頁</strong>，一邊看舊線索、一邊推下一話會輕鬆很多；不開多分頁也可以準備紙筆紀錄。</p>
+        </article>
+
+        <article class="tip-card">
+          <div class="tip-id">TIP // 04</div>
+          <div class="tip-title">關於存檔與進度</div>
+          <p>遊戲本身支援存檔功能，但怎麼使用就先賣個關子——<strong>教學線索藏在旅店裡</strong>，記得睜大眼睛探索 (｡･ω･｡)ﾉ♡</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- [06] Interactive Sandbox -->
+    <section id="s06" class="section no-print">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-index">[ 06 ]</span>迷你指令練習區</h2>
+        <span class="section-code">SANDBOX // NO SPOILERS</span>
+      </div>
+
+      <p class="muted" style="font-size:0.88rem;">
+        開玩前可以先在這裡試打指令，熟悉手感（純練習環境，不含真實劇情或答案）。試著輸入 <code class="cmd">theme</code> 看看這份說明書怎麼變色！
+      </p>
+
+      <div class="sandbox">
+        <div class="sandbox-head">
+          <span>PRACTICE TERMINAL // <span id="sbUser">User</span></span>
+          <span>TYPE "help" FOR DEMO COMMANDS</span>
+        </div>
+
+        <div class="sandbox-log" id="sbLog" aria-live="polite"></div>
+
+        <form class="sandbox-form" id="sbForm" autocomplete="off">
+          <span class="prompt">&gt;</span>
+          <input
+            type="text"
+            id="sbInput"
+            placeholder="輸入指令試試看（例如 simple、theme、list）..."
+            spellcheck="false"
+            aria-label="練習區指令輸入框"
+          />
+          <button type="submit" class="btn">Enter</button>
+        </form>
+
+        <div class="sandbox-chips" aria-label="快速填入範例指令">
+          <button type="button" class="chip" onclick="runDemo('simple')">simple</button>
+          <button type="button" class="chip" onclick="runDemo('theme')">theme</button>
+          <button type="button" class="chip" onclick="runDemo('name User 偵探')">name User 偵探</button>
+          <button type="button" class="chip" onclick="runDemo('list')">list</button>
+          <button type="button" class="chip" onclick="runDemo('title 01 chapter_01')">title 01 chapter_01</button>
+          <button type="button" class="chip" onclick="runDemo('inspect_ab')">inspect_ab</button>
+          <button type="button" class="chip" onclick="runDemo('clear')">clear</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>END OF MANUAL // K33p_1t_S1mpl3</span>
+      <span>TIP: 按 <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">P</kbd> 可直接匯出為白底 PDF 手冊</span>
+    </footer>
+  </main>
+
+  <script>
+    const html = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+
+    function setTheme(mode) {
+      html.setAttribute('data-theme', mode);
+      themeBtn.textContent = mode === 'dark' ? '[ 白 / 黑 ]' : '[ 黑 / 白 ]';
+      try {
+        localStorage.setItem('manual_theme', mode);
+      } catch (e) {}
+    }
+
+    function toggleTheme(target) {
+      const current = html.getAttribute('data-theme') || 'dark';
+      setTheme(target || (current === 'dark' ? 'light' : 'dark'));
+    }
+
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem('manual_theme');
+        if (saved === 'light' || saved === 'dark') setTheme(saved);
+      } catch (e) {}
+    })();
+
+    // Minimal non-spoiler CLI sandbox
+    const sbLog = document.getElementById('sbLog');
+    const sbForm = document.getElementById('sbForm');
+    const sbInput = document.getElementById('sbInput');
+    const sbUser = document.getElementById('sbUser');
+
+    const state = {
+      userName: 'User',
+      folders: {
+        others: 'others',
+        inspect: 'inspect',
+        '01': '01',
+      },
+    };
+
+    function appendLog(text, cls) {
+      const div = document.createElement('div');
+      div.className = 'log-entry' + (cls ? ' ' + cls : '');
+      div.textContent = text;
+      sbLog.appendChild(div);
+      sbLog.scrollTop = sbLog.scrollHeight;
+    }
+
+    appendLog('[SYSTEM] 練習終端機已就緒。');
+    appendLog('提示：可輸入 help 查看支援的範例指令 ( •̀ ω •́ )');
+
+    function formatDemoList() {
+      return [
+        `▼ [ ${state.folders.others} ]`,
+        '│  └─ simple',
+        `▼ [ ${state.folders.inspect} ]`,
+        '│  └─ inspect_ab (範例物件)',
+        `▼ [ ${state.folders['01']} ]`,
+        '   └─ 01_XX_1 (範例章節)',
+      ].join('\n');
+    }
+
+    function processDemo(raw) {
+      const command = raw.trim();
+      if (!command) return;
+
+      appendLog('> ' + command, 'cmd-echo');
+
+      const parts = command.split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+
+      if (cmd === 'clear') {
+        sbLog.innerHTML = '';
+        return;
+      }
+
+      if (cmd === 'help') {
+        appendLog(
+          [
+            '可練習指令（純示範，無劇透）：',
+            '  simple                         → 顯示模擬歡迎訊息',
+            '  theme / toggle / black / white → 實際切換這份說明書黑白底色',
+            '  name <目前> <新名稱>           → 更改練習區玩家名稱',
+            '  list                           → 顯示模擬目錄樹狀圖',
+            '  title <原名> <新名稱>          → 更改模擬資料夾名稱（也相容 tittle）',
+            '  inspect_ab / inspect_100       → 模擬調查物件／房號',
+            '  01_XX_1                        → 模擬進入章節格式',
+            '  clear                          → 清空練習畫面',
+          ].join('\n')
+        );
+        return;
+      }
+
+      if (cmd === 'theme' || cmd === 'toggle') {
+        toggleTheme();
+        appendLog(`已切換說明書主題為：${html.getAttribute('data-theme') === 'dark' ? '黑底白字' : '白底黑字'}`);
+        return;
+      }
+
+      if (cmd === 'black' || cmd === 'white') {
+        const nextMode = cmd === 'black' ? 'dark' : 'light';
+        toggleTheme(nextMode);
+        appendLog(`已切換說明書主題為：${nextMode === 'dark' ? '黑底白字' : '白底黑字'}`);
+        return;
+      }
+
+      if (cmd === 'simple') {
+        appendLog(
+          `[README 示範] 你好 ${state.userName}！\n真正的遊戲裡，輸入 simple 會打開咪喵醬寫的入門信件喔 (￣▽￣)”`
+        );
+        return;
+      }
+
+      if (cmd === 'list') {
+        appendLog('[list 模擬目錄]\n' + formatDemoList());
+        return;
+      }
+
+      if (cmd === 'name') {
+        const cur = parts[1];
+        const next = parts.slice(2).join(' ');
+        if (!cur || !next) {
+          appendLog('格式錯誤。格式為：name <目前名稱> <新名稱>');
+        } else if (cur.toLowerCase() !== state.userName.toLowerCase()) {
+          appendLog(`目前練習區名稱是 "${state.userName}"，請先打對原本的名字。`);
+        } else if (/\s/.test(next)) {
+          appendLog('名字不能包含空格，建議使用底線 _。');
+        } else {
+          const old = state.userName;
+          state.userName = next;
+          sbUser.textContent = next;
+          appendLog(`名稱已由 "${old}" 修改為 "${next}"！`);
+        }
+        return;
+      }
+
+      if (cmd === 'title' || cmd === 'tittle') {
+        const cur = parts[1];
+        const next = parts.slice(2).join(' ');
+        if (!cur || !next) {
+          appendLog('格式錯誤。格式為：title <原本名稱> <新名稱>');
+        } else if (/\s/.test(next)) {
+          appendLog('資料夾名稱不能包含空格，建議使用底線 _（例如 chapter_01）。');
+        } else {
+          const matchedKey = Object.keys(state.folders).find(
+            (k) => k.toLowerCase() === cur.toLowerCase() || state.folders[k].toLowerCase() === cur.toLowerCase()
+          );
+          if (!matchedKey) {
+            appendLog(`找不到練習資料夾 "${cur}"。可先輸入 list 查看目前名稱。`);
+          } else {
+            const old = state.folders[matchedKey];
+            state.folders[matchedKey] = next;
+            appendLog(`資料夾已由 "${old}" 修改為 "${next}"！\n` + formatDemoList());
+          }
+        }
+        return;
+      }
+
+      if (cmd === 'inspect_ab' || cmd === 'inspect_100') {
+        appendLog(`[模擬調查] 成功讀取範例項目：${cmd}。\n實際遊玩時，按 Esc 或 [ ◄ 返回 ] 會回到 list 頁面整理線索。`);
+        return;
+      }
+
+      if (/^inspect_([a-z]{2}|\d{3})$/.test(cmd)) {
+        appendLog(`[語法正確] "${cmd}" 符合 inspect_<前兩碼或房號> 的格式！\n（這裡是練習區，不會劇透真實物件喔。）`);
+        return;
+      }
+
+      if (/^\d+_[a-z0-9]+_\d+$/.test(cmd)) {
+        appendLog(`[語法正確] "${command}" 符合 章節_地點_人物 的格式！\n（記得：在真正的遊戲裡，每次換地方通常就是下一話。）`);
+        return;
+      }
+
+      if (cmd === 'back' || cmd === 'exit') {
+        appendLog('[導覽] 在真正的遊戲裡，這會直接回到只有輸入框的主終端機。');
+        return;
+      }
+
+      appendLog('練習區不認識這個指令。試試看輸入 "help" 或 "simple" 👈(ﾟヮﾟ👈)');
+    }
+
+    function runDemo(cmd) {
+      sbInput.value = cmd;
+      processDemo(cmd);
+      sbInput.value = '';
+      sbInput.focus();
+    }
+
+    sbForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      processDemo(sbInput.value);
+      sbInput.value = '';
+    });
+  </script>
+</body>
+</html>
