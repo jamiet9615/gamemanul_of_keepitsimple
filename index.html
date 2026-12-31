@@ -244,6 +244,41 @@
       margin-bottom: 1.75rem;
     }
 
+    .hero-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .hero-copy {
+      min-width: 0;
+    }
+
+    .hero-qr {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.6rem;
+      border: 1px solid var(--border-soft);
+      color: var(--fg);
+      font-size: 0.7rem;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .hero-qr img {
+      display: block;
+      width: 104px;
+      height: 104px;
+      background: #ffffff;
+    }
+
+    .hero-qr:hover {
+      border-color: var(--fg);
+    }
+
     .hero h1 {
       margin: 0 0 0.65rem;
       font-size: clamp(1.85rem, 5vw, 3rem);
@@ -276,6 +311,17 @@
 
     .hero-quick .tag {
       color: var(--muted);
+    }
+
+    .hero-game-link {
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--border-soft);
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    .hero-game-link:hover {
+      border-color: var(--fg);
     }
 
     /* Sections */
@@ -753,6 +799,14 @@
       .hero {
         padding: 1.65rem 1.25rem 1.5rem;
       }
+      .hero-content {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .hero-qr {
+        flex-direction: row;
+        text-align: left;
+      }
       .nav-links {
         display: none;
       }
@@ -872,17 +926,38 @@
         <span>REV // 1.0</span>
       </div>
 
-      <h1>K33p_1t_S1mpl3<span class="cursor-block" aria-hidden="true" style="margin-left:0.18em;height:0.8em;"></span></h1>
-      <p class="hero-sub">玩家操作說明書 ── 終端機推理解謎入門指南</p>
+      <div class="hero-content">
+        <div class="hero-copy">
+          <h1>K33p_1t_S1mpl3<span class="cursor-block" aria-hidden="true" style="margin-left:0.18em;height:0.8em;"></span></h1>
+          <p class="hero-sub">玩家操作說明書 ── 終端機推理解謎入門指南</p>
 
-      <p class="hero-lead">
-        這是一份不爆雷的極簡手冊。只要先搞懂輸入規則、怎麼看線索、怎麼整理文件，你就能順順利利走進這段故事。
-      </p>
+          <p class="hero-lead">
+            這是一份不爆雷的極簡手冊。只要先搞懂輸入規則、怎麼看線索、怎麼整理文件，你就能順順利利走進這段故事。
+          </p>
+        </div>
+
+        <a
+          class="hero-qr"
+          href="https://bibest72-coder.github.io/K33p_1t_S1mpl3/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="掃描 QR code 或點擊開啟 K33p_1t_S1mpl3 遊戲"
+        >
+          <img src="./assets/k33p-game-qr.svg" alt="K33p_1t_S1mpl3 遊戲 QR code" />
+          <span>SCAN TO PLAY<br />手機掃描立即遊玩</span>
+        </a>
+      </div>
 
       <div class="hero-quick">
         <span class="tag">START &gt;</span>
         <span>開啟遊戲後，在輸入框鍵入 <code class="cmd">simple</code></span>
         <span class="muted breathe">← 從這裡開始 ( •̀ ω •́ )</span>
+        <a
+          class="hero-game-link"
+          href="https://bibest72-coder.github.io/K33p_1t_S1mpl3/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >[ 開始遊戲 ↗ ]</a>
       </div>
     </section>
 
